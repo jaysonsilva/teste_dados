@@ -1,0 +1,32 @@
+name: Pipeline Diário de Dados
+
+on:
+  # Agendamento: 00:00 UTC (Terça a Sábado) = 21:00 BRT (Segunda a Sexta)
+  schedule:
+    - cron: '0 0 * * 2-6'
+  
+  # Gatilho extra: Permite que você clique em um botão para rodar na hora que quiser testar
+  workflow_dispatch: 
+
+jobs:
+  gerar_relatorio_json:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Baixar o código do repositório
+        uses: actions/checkout@v4
+
+      - name: 2. Preparar o ambiente Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. Rodar o script de extração (Gera o JSON)
+        run: python gerador_dados.py
+
+      - name: 4. Disponibilizar o JSON para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-json-diario
+          path: "*.json" # Pega qualquer arquivo JSON gerado na pasta
+          retention-days: 5 # Mantém o arquivo disponível por 5 dias
